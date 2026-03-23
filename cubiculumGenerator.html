@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cubiculum - Tu Curriculum en 3D</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: var(--light-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            margin-bottom: 30px;
+        }
+
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .cube-container {
+            flex: 1;
+            min-width: 300px;
+            height: 500px;
+            perspective: 1000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cube {
+            width: 300px;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-20deg) rotateY(-20deg);
+            transition: transform 0.5s ease;
+        }
+
+        .face {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--dark-color);
+            border: 2px solid var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            backface-visibility: hidden;
+            overflow: hidden;
+        }
+
+        .face h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .face-front {
+            transform: translateZ(150px);
+        }
+
+        .face-back {
+            transform: rotateY(180deg) translateZ(150px);
+        }
+
+        .face-right {
+            transform: rotateY(90deg) translateZ(150px);
+        }
+
+        .face-left {
+            transform: rotateY(-90deg) translateZ(150px);
+        }
+
+        .face-top {
+            transform: rotateX(90deg) translateZ(150px);
+        }
+
+        .face-bottom {
+            transform: rotateX(-90deg) translateZ(150px);
+        }
+
+        .profile-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--dark-color);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+            display: inline-block;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background: #1a252f;
+        }
+
+        .btn-export {
+            background: var(--success-color);
+        }
+
+        .btn-export:hover {
+            background: #27ae60;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: background 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .skill-tag {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .contact-item i {
+            color: var(--primary-color);
+            width: 20px;
+        }
+
+        .experience-item,
+        .education-item {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .experience-item h3,
+        .education-item h3 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .experience-item .date,
+        .education-item .date {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .course-card {
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .course-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .course-card p {
+            font-size: 0.9rem;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            border-bottom: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 15px;
+        }
+
+        /* Estilos para el menú desplegable */
+        .menu-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 40px;
+            right: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 20;
+            display: none;
+            min-width: 150px;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            color: var(--dark-color);
+            transition: background 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .dropdown-item:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .dropdown-item:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+
+        /* Estilos para la vista de impresión del cubo */
+        .cube-net {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow: auto;
+            padding: 20px;
+        }
+
+        .cube-net-content {
+            background-color: white;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .cube-net-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .cube-net-row {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .cube-net-face {
+            width: 150px;
+            height: 150px;
+            border: 2px solid var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            box-sizing: border-box;
+            margin: 0 2px;
+            background-color: #f9f9f9;
+            color: var(--dark-color);
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .cube-net-face h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .close-net {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .print-net {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .cube {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .face {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .face-front {
+                transform: translateZ(125px);
+            }
+            
+            .face-back {
+                transform: rotateY(180deg) translateZ(125px);
+            }
+            
+            .face-right {
+                transform: rotateY(90deg) translateZ(125px);
+            }
+            
+            .face-left {
+                transform: rotateY(-90deg) translateZ(125px);
+            }
+            
+            .face-top {
+                transform: rotateX(90deg) translateZ(125px);
+            }
+            
+            .face-bottom {
+                transform: rotateX(-90deg) translateZ(125px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Cubiculum</h1>
+            <p class="subtitle">Tu curriculum interactivo en 3D</p>
+        </header>
+
+        <div class="main-content">
+            <div class="cube-container">
+                <div class="cube" id="cube">
+                    <!-- Cara frontal: Perfil -->
+                    <div class="face face-front" data-face="front">
+                        <button class="menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                        <div class="dropdown-menu">
+                            <div class="dropdown-item" data-rotate="front">Ver Perfil</div>
+                            <div class="dropdown-item" data-rotate="right">Ver Educación</div>
+                            <div class="dropdown-item" data-rotate="back">Ver Experiencia</div>
+                            <div class="dropdown-item" data-rotate="left">Ver Habilidades</div>
+                            <div class="dropdown-item" data-rotate="top">Ver Cursos</div>
+                            <div class="dropdown-item" data-rotate="bottom">Ver Contacto</div>
+                        </div>
+                        <img src="https://picsum.photos/seed/profile/120/120.jpg" alt="Foto de perfil" class="profile-img" id="profile-img">
+                        <h2 id="profile-name">Tu Nombre</h2>
+                        <p id="profile-title">Tu Profesión</p>
+                    </div>
+
+                    <!-- Cara trasera: Experiencia -->
+                    <div class="face face-back" data-face="back">
+                        <button class="menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                        <div class="dropdown-menu">
+                            <div class="dropdown-item" data-rotate="front">Ver Perfil</div>
+                            <div class="dropdown-item" data-rotate="right">Ver Educación</div>
+                            <div class="dropdown-item" data-rotate="back">Ver Experiencia</div>
+                            <div class="dropdown-item" data-rotate="left">Ver Habilidades</div>
+                            <div class="dropdown-item" data-rotate="top">Ver Cursos</div>
+                            <div class="dropdown-item" data-rotate="bottom">Ver Contacto</div>
+                        </div>
+                        <h2>Experiencia</h2>
+                        <div id="experience-content">
+                            <div class="experience-item">
+                                <h3>Puesto en Empresa</h3>
+                                <div class="date">2020 - Presente</div>
+                                <p>Descripción de tus responsabilidades y logros en este puesto.</p>
+                            </div>
+                            <div class="experience-item">
+                                <h3>Puesto Anterior</h3>
+                                <div class="date">2018 - 2020</div>
+                                <p>Descripción de tus responsabilidades y logros en este puesto.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cara derecha: Educación -->
+                    <div class="face face-right" data-face="right">
+                        <button class="menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                        <div class="dropdown-menu">
+                            <div class="dropdown-item" data-rotate="front">Ver Perfil</div>
+                            <div class="dropdown-item" data-rotate="right">Ver Educación</div>
+                            <div class="dropdown-item" data-rotate="back">Ver Experiencia</div>
+                            <div class="dropdown-item" data-rotate="left">Ver Habilidades</div>
+                            <div class="dropdown-item" data-rotate="top">Ver Cursos</div>
+                            <div class="dropdown-item" data-rotate="bottom">Ver Contacto</div>
+                        </div>
+                        <h2>Educación</h2>
+                        <div id="education-content">
+                            <div class="education-item">
+                                <h3>Título Universitario</h3>
+                                <div class="date">2014 - 2018</div>
+                                <p>Universidad o institución educativa.</p>
+                            </div>
+                            <div class="education-item">
+                                <h3>Certificación</h3>
+                                <div class="date">2019</div>
+                                <p>Entidad certificadora.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cara izquierda: Habilidades -->
+                    <div class="face face-left" data-face="left">
+                        <button class="menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                        <div class="dropdown-menu">
+                            <div class="dropdown-item" data-rotate="front">Ver Perfil</div>
+                            <div class="dropdown-item" data-rotate="right">Ver Educación</div>
+                            <div class="dropdown-item" data-rotate="back">Ver Experiencia</div>
+                            <div class="dropdown-item" data-rotate="left">Ver Habilidades</div>
+                            <div class="dropdown-item" data-rotate="top">Ver Cursos</div>
+                            <div class="dropdown-item" data-rotate="bottom">Ver Contacto</div>
+                        </div>
+                        <h2>Habilidades</h2>
+                        <div class="skills-list" id="skills-content">
+                            <span class="skill-tag">HTML</span>
+                            <span class="skill-tag">CSS</span>
+                            <span class="skill-tag">JavaScript</span>
+                            <span class="skill-tag">React</span>
+                            <span class="skill-tag">Node.js</span>
+                            <span class="skill-tag">Diseño UI/UX</span>
+                        </div>
+                    </div>
+
+                    <!-- Cara superior: Cursos -->
+                    <div class="face face-top" data-face="top">
+                        <button class="menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                        <div class="dropdown-menu">
+                            <div class="dropdown-item" data-rotate="front">Ver Perfil</div>
+                            <div class="dropdown-item" data-rotate="right">Ver Educación</div>
+                            <div class="dropdown-item" data-rotate="back">Ver Experiencia</div>
+                            <div class="dropdown-item" data-rotate="left">Ver Habilidades</div>
+                            <div class="dropdown-item" data-rotate="top">Ver Cursos</div>
+                            <div class="dropdown-item" data-rotate="bottom">Ver Contacto</div>
+                        </div>
+                        <h2>Cursos</h2>
+                        <div class="courses-grid" id="courses-content">
+                            <div class="course-card">
+                                <h4>Curso 1</h4>
+                                <p>Breve descripción del curso</p>
+                            </div>
+                            <div class="course-card">
+                                <h4>Curso 2</h4>
+                                <p>Breve descripción del curso</p>
+                            </div>
+                            <div class="course-card">
+                                <h4>Curso 3</h4>
+                                <p>Breve descripción del curso</p>
+                            </div>
+                            <div class="course-card">
+                                <h4>Curso 4</h4>
+                                <p>Breve descripción del curso</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cara inferior: Contacto -->
+                    <div class="face face-bottom" data-face="bottom">
+                        <button class="menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                        <div class="dropdown-menu">
+                            <div class="dropdown-item" data-rotate="front">Ver Perfil</div>
+                            <div class="dropdown-item" data-rotate="right">Ver Educación</div>
+                            <div class="dropdown-item" data-rotate="back">Ver Experiencia</div>
+                            <div class="dropdown-item" data-rotate="left">Ver Habilidades</div>
+                            <div class="dropdown-item" data-rotate="top">Ver Cursos</div>
+                            <div class="dropdown-item" data-rotate="bottom">Ver Contacto</div>
+                        </div>
+                        <h2>Contacto</h2>
+                        <div class="contact-info" id="contact-content">
+                            <div class="contact-item">
+                                <i class="fas fa-envelope"></i>
+                                <span id="contact-email">email@ejemplo.com</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-phone"></i>
+                                <span id="contact-phone">+34 600 000 000</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fab fa-linkedin"></i>
+                                <span id="contact-linkedin">linkedin.com/in/tu-perfil</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fab fa-github"></i>
+                                <span id="contact-github">github.com/tu-usuario</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="tabs">
+                    <div class="tab active" data-tab="profile">Perfil</div>
+                    <div class="tab" data-tab="experience">Experiencia</div>
+                    <div class="tab" data-tab="education">Educación</div>
+                    <div class="tab" data-tab="skills">Habilidades</div>
+                    <div class="tab" data-tab="courses">Cursos</div>
+                    <div class="tab" data-tab="contact">Contacto</div>
+                </div>
+
+                <!-- Pestaña Perfil -->
+                <div class="tab-content active" id="profile-tab">
+                    <div class="form-group">
+                        <label for="name-input">Nombre</label>
+                        <input type="text" id="name-input" placeholder="Tu nombre completo">
+                    </div>
+                    <div class="form-group">
+                        <label for="title-input">Profesión</label>
+                        <input type="text" id="title-input" placeholder="Tu profesión o título">
+                    </div>
+                    <div class="form-group">
+                        <label for="photo-input">Foto de perfil</label>
+                        <input type="file" id="photo-input" accept="image/*">
+                    </div>
+                    <button class="btn" id="save-profile">Guardar Perfil</button>
+                </div>
+
+                <!-- Pestaña Experiencia -->
+                <div class="tab-content" id="experience-tab">
+                    <div class="form-group">
+                        <label for="exp-position">Puesto</label>
+                        <input type="text" id="exp-position" placeholder="Nombre del puesto">
+                    </div>
+                    <div class="form-group">
+                        <label for="exp-company">Empresa</label>
+                        <input type="text" id="exp-company" placeholder="Nombre de la empresa">
+                    </div>
+                    <div class="form-group">
+                        <label for="exp-date">Periodo</label>
+                        <input type="text" id="exp-date" placeholder="Ej: 2020 - Presente">
+                    </div>
+                    <div class="form-group">
+                        <label for="exp-description">Descripción</label>
+                        <textarea id="exp-description" placeholder="Describe tus responsabilidades y logros"></textarea>
+                    </div>
+                    <button class="btn" id="add-experience">Añadir Experiencia</button>
+                </div>
+
+                <!-- Pestaña Educación -->
+                <div class="tab-content" id="education-tab">
+                    <div class="form-group">
+                        <label for="edu-degree">Título</label>
+                        <input type="text" id="edu-degree" placeholder="Nombre del título o certificación">
+                    </div>
+                    <div class="form-group">
+                        <label for="edu-institution">Institución</label>
+                        <input type="text" id="edu-institution" placeholder="Nombre de la institución educativa">
+                    </div>
+                    <div class="form-group">
+                        <label for="edu-date">Periodo</label>
+                        <input type="text" id="edu-date" placeholder="Ej: 2014 - 2018">
+                    </div>
+                    <div class="form-group">
+                        <label for="edu-description">Descripción</label>
+                        <textarea id="edu-description" placeholder="Información adicional sobre tus estudios"></textarea>
+                    </div>
+                    <button class="btn" id="add-education">Añadir Educación</button>
+                </div>
+
+                <!-- Pestaña Habilidades -->
+                <div class="tab-content" id="skills-tab">
+                    <div class="form-group">
+                        <label for="skill-input">Habilidad</label>
+                        <input type="text" id="skill-input" placeholder="Nombre de la habilidad">
+                    </div>
+                    <button class="btn" id="add-skill">Añadir Habilidad</button>
+                    <div class="form-group">
+                        <label>Habilidades actuales</label>
+                        <div id="current-skills" class="skills-list">
+                            <!-- Las habilidades se mostrarán aquí -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pestaña Cursos -->
+                <div class="tab-content" id="courses-tab">
+                    <div class="form-group">
+                        <label for="course-name">Nombre del curso</label>
+                        <input type="text" id="course-name" placeholder="Nombre del curso">
+                    </div>
+                    <div class="form-group">
+                        <label for="course-description">Descripción</label>
+                        <textarea id="course-description" placeholder="Breve descripción del curso"></textarea>
+                    </div>
+                    <button class="btn" id="add-course">Añadir Curso</button>
+                </div>
+
+                <!-- Pestaña Contacto -->
+                <div class="tab-content" id="contact-tab">
+                    <div class="form-group">
+                        <label for="contact-email-input">Email</label>
+                        <input type="email" id="contact-email-input" placeholder="tu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="contact-phone-input">Teléfono</label>
+                        <input type="tel" id="contact-phone-input" placeholder="+34 600 000 000">
+                    </div>
+                    <div class="form-group">
+                        <label for="contact-linkedin-input">LinkedIn</label>
+                        <input type="text" id="contact-linkedin-input" placeholder="linkedin.com/in/tu-perfil">
+                    </div>
+                    <div class="form-group">
+                        <label for="contact-github-input">GitHub</label>
+                        <input type="text" id="contact-github-input" placeholder="github.com/tu-usuario">
+                    </div>
+                    <button class="btn" id="save-contact">Guardar Contacto</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn" id="rotate-left"><i class="fas fa-chevron-left"></i></button>
+            <button class="nav-btn" id="rotate-up"><i class="fas fa-chevron-up"></i></button>
+            <button class="nav-btn" id="rotate-down"><i class="fas fa-chevron-down"></i></button>
+            <button class="nav-btn" id="rotate-right"><i class="fas fa-chevron-right"></i></button>
+            <button class="nav-btn" id="reset-rotation"><i class="fas fa-sync-alt"></i></button>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-secondary" id="print-cube"><i class="fas fa-cube"></i> Imprimir Cubo</button>
+            <button class="btn btn-export" id="export-cv"><i class="fas fa-file-export"></i> Exportar CV</button>
+        </div>
+    </div>
+
+    <!-- Vista para imprimir el cubo como recortable -->
+    <div class="cube-net" id="cube-net">
+        <div class="cube-net-content">
+            <button class="close-net" id="close-net"><i class="fas fa-times"></i></button>
+            <h2 style="text-align: center; color: var(--dark-color); margin-bottom: 20px;">Cubiculum - Plantilla para recortar</h2>
+            <div class="cube-net-container">
+                <div class="cube-net-row">
+                    <div class="cube-net-face" id="net-top">
+                        <h3>Cursos</h3>
+                        <div id="net-courses-content">
+                            <!-- Contenido de cursos -->
+                        </div>
+                    </div>
+                </div>
+                <div class="cube-net-row">
+                    <div class="cube-net-face" id="net-left">
+                        <h3>Habilidades</h3>
+                        <div id="net-skills-content">
+                            <!-- Contenido de habilidades -->
+                        </div>
+                    </div>
+                    <div class="cube-net-face" id="net-front">
+                        <h3>Perfil</h3>
+                        <div id="net-profile-content">
+                            <!-- Contenido de perfil -->
+                        </div>
+                    </div>
+                    <div class="cube-net-face" id="net-right">
+                        <h3>Educación</h3>
+                        <div id="net-education-content">
+                            <!-- Contenido de educación -->
+                        </div>
+                    </div>
+                    <div class="cube-net-face" id="net-back">
+                        <h3>Experiencia</h3>
+                        <div id="net-experience-content">
+                            <!-- Contenido de experiencia -->
+                        </div>
+                    </div>
+                </div>
+                <div class="cube-net-row">
+                    <div class="cube-net-face" id="net-bottom">
+                        <h3>Contacto</h3>
+                        <div id="net-contact-content">
+                            <!-- Contenido de contacto -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center;">
+                <p style="color: var(--dark-color); margin-bottom: 15px;">Recorta por las líneas y doblando por las líneas punteadas puedes montar tu cubo.</p>
+                <button class="print-net" id="print-net-btn"><i class="fas fa-print"></i> Imprimir</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables para el control del cubo
+            const cube = document.getElementById('cube');
+            let rotateX = -20;
+            let rotateY = -20;
+            
+            // Función para rotar el cubo
+            function rotateCube() {
+                cube.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            }
+            
+            // Función para rotar a una cara específica
+            function rotateToFace(face) {
+                switch(face) {
+                    case 'front':
+                        rotateX = -20;
+                        rotateY = -20;
+                        break;
+                    case 'back':
+                        rotateX = -20;
+                        rotateY = 160;
+                        break;
+                    case 'right':
+                        rotateX = -20;
+                        rotateY = -110;
+                        break;
+                    case 'left':
+                        rotateX = -20;
+                        rotateY = 70;
+                        break;
+                    case 'top':
+                        rotateX = -110;
+                        rotateY = -20;
+                        break;
+                    case 'bottom':
+                        rotateX = 70;
+                        rotateY = -20;
+                        break;
+                }
+                rotateCube();
+            }
+            
+            // Navegación del cubo
+            document.getElementById('rotate-left').addEventListener('click', function() {
+                rotateY -= 90;
+                rotateCube();
+            });
+            
+            document.getElementById('rotate-right').addEventListener('click', function() {
+                rotateY += 90;
+                rotateCube();
+            });
+            
+            document.getElementById('rotate-up').addEventListener('click', function() {
+                rotateX -= 90;
+                rotateCube();
+            });
+            
+            document.getElementById('rotate-down').addEventListener('click', function() {
+                rotateX += 90;
+                rotateCube();
+            });
+            
+            document.getElementById('reset-rotation').addEventListener('click', function() {
+                rotateX = -20;
+                rotateY = -20;
+                rotateCube();
+            });
+            
+            // Funcionalidad de los menús desplegables
+            const menuButtons = document.querySelectorAll('.menu-btn');
+            const dropdownMenus = document.querySelectorAll('.dropdown-menu');
+            const dropdownItems = document.querySelectorAll('.dropdown-item');
+            
+            // Mostrar/ocultar menú desplegable
+            menuButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const dropdown = this.nextElementSibling;
+                    
+                    // Cerrar todos los menús desplegables
+                    dropdownMenus.forEach(menu => {
+                        if (menu !== dropdown) {
+                            menu.classList.remove('show');
+                        }
+                    });
+                    
+                    // Alternar el menú actual
+                    dropdown.classList.toggle('show');
+                });
+            });
+            
+            // Cerrar menús al hacer clic fuera
+            document.addEventListener('click', function() {
+                dropdownMenus.forEach(menu => {
+                    menu.classList.remove('show');
+                });
+            });
+            
+            // Rotar al hacer clic en un elemento del menú
+            dropdownItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const face = this.getAttribute('data-rotate');
+                    rotateToFace(face);
+                    
+                    // Cerrar todos los menús
+                    dropdownMenus.forEach(menu => {
+                        menu.classList.remove('show');
+                    });
+                });
+            });
+            
+            // Sistema de pestañas
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Desactivar todas las pestañas y contenidos
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Activar la pestaña y contenido seleccionados
+                    this.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // Funcionalidad para guardar perfil
+            document.getElementById('save-profile').addEventListener('click', function() {
+                const name = document.getElementById('name-input').value;
+                const title = document.getElementById('title-input').value;
+                
+                if (name) document.getElementById('profile-name').textContent = name;
+                if (title) document.getElementById('profile-title').textContent = title;
+                
+                // Mostrar notificación de éxito
+                showNotification('Perfil guardado correctamente');
+            });
+            
+            // Funcionalidad para cambiar foto de perfil
+            document.getElementById('photo-input').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        document.getElementById('profile-img').src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Funcionalidad para añadir experiencia
+            document.getElementById('add-experience').addEventListener('click', function() {
+                const position = document.getElementById('exp-position').value;
+                const company = document.getElementById('exp-company').value;
+                const date = document.getElementById('exp-date').value;
+                const description = document.getElementById('exp-description').value;
+                
+                if (position && company && date) {
+                    const experienceContent = document.getElementById('experience-content');
+                    const newExperience = document.createElement('div');
+                    newExperience.className = 'experience-item';
+                    newExperience.innerHTML = `
+                        <h3>${position} en ${company}</h3>
+                        <div class="date">${date}</div>
+                        <p>${description || 'Descripción no proporcionada'}</p>
+                    `;
+                    
+                    experienceContent.appendChild(newExperience);
+                    
+                    // Limpiar formulario
+                    document.getElementById('exp-position').value = '';
+                    document.getElementById('exp-company').value = '';
+                    document.getElementById('exp-date').value = '';
+                    document.getElementById('exp-description').value = '';
+                    
+                    showNotification('Experiencia añadida correctamente');
+                } else {
+                    showNotification('Por favor, completa los campos obligatorios', 'error');
+                }
+            });
+            
+            // Funcionalidad para añadir educación
+            document.getElementById('add-education').addEventListener('click', function() {
+                const degree = document.getElementById('edu-degree').value;
+                const institution = document.getElementById('edu-institution').value;
+                const date = document.getElementById('edu-date').value;
+                const description = document.getElementById('edu-description').value;
+                
+                if (degree && institution && date) {
+                    const educationContent = document.getElementById('education-content');
+                    const newEducation = document.createElement('div');
+                    newEducation.className = 'education-item';
+                    newEducation.innerHTML = `
+                        <h3>${degree}</h3>
+                        <div class="date">${date}</div>
+                        <p>${institution}</p>
+                        <p>${description || ''}</p>
+                    `;
+                    
+                    educationContent.appendChild(newEducation);
+                    
+                    // Limpiar formulario
+                    document.getElementById('edu-degree').value = '';
+                    document.getElementById('edu-institution').value = '';
+                    document.getElementById('edu-date').value = '';
+                    document.getElementById('edu-description').value = '';
+                    
+                    showNotification('Educación añadida correctamente');
+                } else {
+                    showNotification('Por favor, completa los campos obligatorios', 'error');
+                }
+            });
+            
+            // Funcionalidad para añadir habilidades
+            const skillsList = [];
+            document.getElementById('add-skill').addEventListener('click', function() {
+                const skill = document.getElementById('skill-input').value;
+                
+                if (skill && !skillsList.includes(skill)) {
+                    skillsList.push(skill);
+                    updateSkillsList();
+                    
+                    // Limpiar formulario
+                    document.getElementById('skill-input').value = '';
+                    
+                    showNotification('Habilidad añadida correctamente');
+                } else if (skillsList.includes(skill)) {
+                    showNotification('Esta habilidad ya está en tu lista', 'error');
+                } else {
+                    showNotification('Por favor, introduce una habilidad', 'error');
+                }
+            });
+            
+            function updateSkillsList() {
+                const skillsContent = document.getElementById('skills-content');
+                const currentSkills = document.getElementById('current-skills');
+                
+                // Limpiar lista actual
+                skillsContent.innerHTML = '';
+                currentSkills.innerHTML = '';
+                
+                // Añadir habilidades al cubo y a la lista actual
+                skillsList.forEach(skill => {
+                    const skillTag = document.createElement('span');
+                    skillTag.className = 'skill-tag';
+                    skillTag.textContent = skill;
+                    skillsContent.appendChild(skillTag);
+                    
+                    const currentSkill = document.createElement('span');
+                    currentSkill.className = 'skill-tag';
+                    currentSkill.textContent = skill;
+                    currentSkills.appendChild(currentSkill);
+                });
+            }
+            
+            // Funcionalidad para añadir cursos
+            document.getElementById('add-course').addEventListener('click', function() {
+                const name = document.getElementById('course-name').value;
+                const description = document.getElementById('course-description').value;
+                
+                if (name) {
+                    const coursesContent = document.getElementById('courses-content');
+                    const newCourse = document.createElement('div');
+                    newCourse.className = 'course-card';
+                    newCourse.innerHTML = `
+                        <h4>${name}</h4>
+                        <p>${description || 'Sin descripción'}</p>
+                    `;
+                    
+                    coursesContent.appendChild(newCourse);
+                    
+                    // Limpiar formulario
+                    document.getElementById('course-name').value = '';
+                    document.getElementById('course-description').value = '';
+                    
+                    showNotification('Curso añadido correctamente');
+                } else {
+                    showNotification('Por favor, introduce un nombre para el curso', 'error');
+                }
+            });
+            
+            // Funcionalidad para guardar contacto
+            document.getElementById('save-contact').addEventListener('click', function() {
+                const email = document.getElementById('contact-email-input').value;
+                const phone = document.getElementById('contact-phone-input').value;
+                const linkedin = document.getElementById('contact-linkedin-input').value;
+                const github = document.getElementById('contact-github-input').value;
+                
+                if (email) document.getElementById('contact-email').textContent = email;
+                if (phone) document.getElementById('contact-phone').textContent = phone;
+                if (linkedin) document.getElementById('contact-linkedin').textContent = linkedin;
+                if (github) document.getElementById('contact-github').textContent = github;
+                
+                showNotification('Información de contacto guardada correctamente');
+            });
+            
+            // Funcionalidad para mostrar la plantilla del cubo
+            document.getElementById('print-cube').addEventListener('click', function() {
+                // Obtener el contenido actual de cada cara
+                const profileName = document.getElementById('profile-name').textContent;
+                const profileTitle = document.getElementById('profile-title').textContent;
+                const profileImg = document.getElementById('profile-img').src;
+                
+                // Actualizar el contenido de la plantilla
+                document.getElementById('net-profile-content').innerHTML = `
+                    <img src="${profileImg}" alt="Foto de perfil" style="width: 60px; height: 60px; border-radius: 50%; margin-bottom: 10px;">
+                    <p style="font-weight: bold;">${profileName}</p>
+                    <p>${profileTitle}</p>
+                `;
+                
+                // Copiar contenido de experiencia
+                const experienceContent = document.getElementById('experience-content').innerHTML;
+                document.getElementById('net-experience-content').innerHTML = experienceContent;
+                
+                // Copiar contenido de educación
+                const educationContent = document.getElementById('education-content').innerHTML;
+                document.getElementById('net-education-content').innerHTML = educationContent;
+                
+                // Copiar contenido de habilidades
+                const skillsContent = document.getElementById('skills-content').innerHTML;
+                document.getElementById('net-skills-content').innerHTML = skillsContent;
+                
+                // Copiar contenido de cursos
+                const coursesContent = document.getElementById('courses-content').innerHTML;
+                document.getElementById('net-courses-content').innerHTML = coursesContent;
+                
+                // Copiar contenido de contacto
+                const contactContent = document.getElementById('contact-content').innerHTML;
+                document.getElementById('net-contact-content').innerHTML = contactContent;
+                
+                // Mostrar la plantilla
+                document.getElementById('cube-net').style.display = 'block';
+            });
+            
+            // Funcionalidad para cerrar la plantilla
+            document.getElementById('close-net').addEventListener('click', function() {
+                document.getElementById('cube-net').style.display = 'none';
+            });
+            
+            // Funcionalidad para imprimir la plantilla
+            document.getElementById('print-net-btn').addEventListener('click', function() {
+                window.print();
+            });
+            
+            // Funcionalidad para exportar el CV
+            document.getElementById('export-cv').addEventListener('click', function() {
+                // Obtener toda la información del CV
+                const profileName = document.getElementById('profile-name').textContent;
+                const profileTitle = document.getElementById('profile-title').textContent;
+                
+                // Crear una nueva ventana con el contenido del CV
+                const cvWindow = window.open('', '_blank');
+                
+                // Construir el HTML del CV
+                let cvHTML = `
+                    <!DOCTYPE html>
+                    <html lang="es">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>CV de ${profileName}</title>
+                        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+                        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+                        <style>
+                            body {
+                                font-family: 'Poppins', sans-serif;
+                                color: #333;
+                                line-height: 1.6;
+                                max-width: 800px;
+                                margin: 0 auto;
+                                padding: 20px;
+                            }
+                            h1, h2, h3 {
+                                color: #3498db;
+                            }
+                            .header {
+                                text-align: center;
+                                margin-bottom: 30px;
+                                border-bottom: 2px solid #3498db;
+                                padding-bottom: 20px;
+                            }
+                            .section {
+                                margin-bottom: 30px;
+                            }
+                            .experience-item, .education-item {
+                                margin-bottom: 20px;
+                            }
+                            .date {
+                                font-style: italic;
+                                color: #7f8c8d;
+                            }
+                            .skills-list {
+                                display: flex;
+                                flex-wrap: wrap;
+                                gap: 10px;
+                            }
+                            .skill-tag {
+                                background: #3498db;
+                                color: white;
+                                padding: 5px 12px;
+                                border-radius: 20px;
+                                font-size: 0.9rem;
+                            }
+                            .courses-grid {
+                                display: grid;
+                                grid-template-columns: repeat(2, 1fr);
+                                gap: 15px;
+                            }
+                            .course-card {
+                                border: 1px solid #ddd;
+                                border-radius: 8px;
+                                padding: 15px;
+                            }
+                            .contact-info {
+                                display: flex;
+                                flex-direction: column;
+                                gap: 10px;
+                            }
+                            .contact-item {
+                                display: flex;
+                                align-items: center;
+                                gap: 10px;
+                            }
+                            .contact-item i {
+                                color: #3498db;
+                                width: 20px;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header">
+                            <h1>${profileName}</h1>
+                            <h2>${profileTitle}</h2>
+                        </div>
+                        
+                        <div class="section">
+                            <h2>Experiencia</h2>
+                            ${document.getElementById('experience-content').innerHTML}
+                        </div>
+                        
+                        <div class="section">
+                            <h2>Educación</h2>
+                            ${document.getElementById('education-content').innerHTML}
+                        </div>
+                        
+                        <div class="section">
+                            <h2>Habilidades</h2>
+                            <div class="skills-list">
+                                ${document.getElementById('skills-content').innerHTML}
+                            </div>
+                        </div>
+                        
+                        <div class="section">
+                            <h2>Cursos</h2>
+                            <div class="courses-grid">
+                                ${document.getElementById('courses-content').innerHTML}
+                            </div>
+                        </div>
+                        
+                        <div class="section">
+                            <h2>Contacto</h2>
+                            <div class="contact-info">
+                                ${document.getElementById('contact-content').innerHTML}
+                            </div>
+                        </div>
+                    </body>
+                    </html>
+                `;
+                
+                // Escribir el HTML en la nueva ventana
+                cvWindow.document.open();
+                cvWindow.document.write(cvHTML);
+                cvWindow.document.close();
+                
+                showNotification('CV exportado correctamente');
+            });
+            
+            // Función para mostrar notificaciones
+            function showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.style.position = 'fixed';
+                notification.style.bottom = '20px';
+                notification.style.right = '20px';
+                notification.style.background = type === 'success' ? 'var(--success-color)' : 'var(--accent-color)';
+                notification.style.color = 'white';
+                notification.style.padding = '15px 20px';
+                notification.style.borderRadius = '8px';
+                notification.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+                notification.style.zIndex = '1000';
+                notification.style.transition = 'opacity 0.3s ease';
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                // Eliminar notificación después de 3 segundos
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+            
+            // Inicializar la lista de habilidades
+            updateSkillsList();
+        });
+    </script>
+</body>
+</html>
